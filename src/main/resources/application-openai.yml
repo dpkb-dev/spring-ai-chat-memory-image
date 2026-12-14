@@ -1,0 +1,21 @@
+# Paid OpenAI. Run with: --spring.profiles.active=openai
+spring:
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      base-url: https://api.openai.com
+      chat:
+        completions-path: /v1/chat/completions
+        options:
+          model: gpt-4o-mini
+          temperature: 0.5
+          max-tokens: 1000
+      image:
+        options:
+          # dall-e-3 is not available on this key; gpt-image models return base64
+          model: gpt-image-2
+
+app:
+  ai:
+    image:
+      enabled: true

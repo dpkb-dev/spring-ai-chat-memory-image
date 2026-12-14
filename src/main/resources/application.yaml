@@ -1,0 +1,41 @@
+# Default (no profile) = FREE: GitHub Models.
+# Paid OpenAI:  --spring.profiles.active=openai  (application-openai.yml)
+# Azure:        --spring.profiles.active=azure   (application-azure.yml)
+spring:
+  application:
+    name: 02-spring-ai-app
+  ai:
+    openai:
+      api-key: ${GITHUB_TOKEN}
+      # GitHub Models API (OpenAI-compatible); token needs models:read scope
+      base-url: https://models.github.ai
+      chat:
+        completions-path: /inference/chat/completions
+        options:
+          # GitHub model ID format: publisher/model-name
+          model: openai/gpt-4o-mini
+          temperature: 0.5
+          max-tokens: 1000
+
+
+  # Azure Foundry configuration (used only with the azure profile)
+azure:
+    foundry:
+      api-key: ${AZURE_FOUNDRY_KEY:dummy-key}  # Your Foundry API key
+      endpoint: ${AZURE_FOUNDRY_ENDPOINT:https://dummy.openai.azure.com}  # Your Foundry endpoint URL
+      chat:
+        deployment: gpt-4o  # or your deployment name
+        temperature: 0.7
+        max-tokens: 2000
+      image:
+        deployment: dall-e-3  # your DALL-E deployment name
+        size: 1024x1024
+
+server:
+  port: 8080
+
+app:
+  ai:
+    image:
+      # false for GitHub Models (no image API); the openai and azure profiles turn it on
+      enabled: false

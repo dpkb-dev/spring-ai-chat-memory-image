@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ask Anything - AI Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 0;
+        }
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .request-section {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        .response-section {
+            padding: 30px;
+            background: white;
+            min-height: 200px;
+        }
+        .question-input {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .question-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 40px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .section-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .badge-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .answer-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            min-height: 100px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-card">
+            <div class="header-section">
+                <h1 class="mb-2">🤖 Ask Anything Deepak Barik</h1>
+                <p class="mb-0">Your AI-powered assistant is ready to help</p>
+            </div>
+            
+            <form th:action="@{askAnything}" method="post">
+                <div class="request-section">
+                    <div class="section-title">
+                        <span class="badge badge-custom">REQUEST</span>
+                        <span>Your Question</span>
+                    </div>
+                    <div class="mb-3">
+                        <input type="text" name="question" id="question" class="form-control question-input" placeholder="Type your question here..." required>
+                    </div>
+                    <button type="submit" class="btn btn-primary submit-btn">Submit Question</button>
+                </div>
+            </form>
+            
+            <div class="response-section" th:if="${question != null}">
+                <div class="section-title">
+                    <span class="badge badge-custom">RESPONSE</span>
+                    <span>AI Answer</span>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted">Question:</small>
+                    <p class="fw-semibold" th:text="${question}"></p>
+                </div>
+                <div>
+                    <small class="text-muted">Answer:</small>
+                    <div class="answer-box" th:text="${answer}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+</body>
+</html>

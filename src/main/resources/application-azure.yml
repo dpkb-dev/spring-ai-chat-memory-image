@@ -1,0 +1,6 @@
+# Azure Foundry for chat and images. Run with: --spring.profiles.active=azure
+# Settings are under "azure.foundry" in application.yaml.
+app:
+  ai:
+    image:
+      enabled: true

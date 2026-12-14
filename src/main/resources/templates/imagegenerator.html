@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image Generator - DALL·E Powered</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Floating Background Elements */
+        .floating-shape {
+            position: absolute;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 50%;
+            animation: float 15s infinite;
+            z-index: 0;
+        }
+
+        .shape-1 {
+            width: 300px;
+            height: 300px;
+            top: -150px;
+            right: -150px;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .shape-2 {
+            width: 400px;
+            height: 400px;
+            bottom: -200px;
+            left: -200px;
+            background: rgba(118, 75, 162, 0.1);
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .container-custom {
+            max-width: 1200px;
+            margin: 50px auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 60px 40px;
+            border-radius: 40px 40px 40px 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 30px 60px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInDown 1s ease;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+            transform: skewY(-3deg);
+            transform-origin: top left;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .hero-title i {
+            animation: spin 10s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* Stats Cards */
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+            position: relative;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+            animation: fadeInUp 1s ease;
+            animation-fill-mode: both;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.2s; }
+        .stat-card:nth-child(2) { animation-delay: 0.4s; }
+        .stat-card:nth-child(3) { animation-delay: 0.6s; }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255,255,255,0.3);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Main Card */
+        .main-card {
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 40px;
+            animation: fadeInUp 1s ease 0.3s both;
+        }
+
+        .card-header-custom {
+            background: var(--primary-gradient);
+            padding: 30px;
+            color: white;
+        }
+
+        .card-header-custom h3 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .card-header-custom h3 i {
+            font-size: 2.2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .card-body-custom {
+            padding: 40px;
+        }
+
+        /* Form Elements */
+        .form-group-custom {
+            margin-bottom: 30px;
+        }
+
+        .form-label-custom {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+        }
+
+        .form-label-custom i {
+            color: #667eea;
+        }
+
+        .input-group-custom {
+            position: relative;
+        }
+
+        .form-control-custom {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-control-custom:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 5px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-control-custom::placeholder {
+            color: #aaa;
+            font-style: italic;
+        }
+
+        /* Suggestion Chips */
+        .suggestions-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .suggestion-chip {
+            background: #f0f0f0;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .suggestion-chip:hover {
+            background: var(--primary-gradient);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .suggestion-chip i {
+            margin-right: 5px;
+            font-size: 0.8rem;
+        }
+
+        /* Generate Button */
+        .btn-generate {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            border-radius: 30px;
+            width: 100%;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .btn-generate::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-generate:hover::before {
+            left: 100%;
+        }
+
+        .btn-generate i {
+            margin-right: 10px;
+            animation: sparkle 1.5s infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.2); }
+        }
+
+        /* Result Section */
+        .result-section {
+            background: #f8f9fa;
+            border-radius: 30px;
+            padding: 30px;
+            margin-top: 40px;
+            animation: fadeInUp 1s ease;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed #e0e0e0;
+        }
+
+        .result-header h2 {
+            margin: 0;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .result-badge {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .image-container {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #f0f0f0 25%, #e0e0e0 25%, #e0e0e0 50%, #f0f0f0 50%, #f0f0f0 75%, #e0e0e0 75%);
+            background-size: 20px 20px;
+            animation: fadeIn 1s ease;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .image-container:hover img {
+            transform: scale(1.02);
+        }
+
+        .image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+            padding: 30px 20px 20px;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .image-container:hover .image-overlay {
+            opacity: 1;
+        }
+
+        .image-overlay p {
+            margin: 0;
+            font-size: 0.9rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .btn-action {
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-download {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-copy {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background: #138496;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(23, 162, 184, 0.3);
+        }
+
+        .btn-share {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-share:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(108, 117, 125, 0.3);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: #f8f9fa;
+            border-radius: 30px;
+            margin-top: 40px;
+        }
+
+        .empty-state i {
+            font-size: 5rem;
+            color: #667eea;
+            margin-bottom: 20px;
+            animation: float 3s infinite;
+        }
+
+        .empty-state h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .empty-state p {
+            color: #666;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-content {
+            text-align: center;
+        }
+
+        .loading-spinner {
+            width: 80px;
+            height: 80px;
+            border: 5px solid #f0f0f0;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        .loading-content p {
+            color: #333;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .loading-content small {
+            color: #666;
+        }
+
+        /* Examples Grid */
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .example-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #f0f0f0;
+        }
+
+        .example-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px rgba(102, 126, 234, 0.15);
+        }
+
+        .example-image {
+            height: 150px;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .example-image i {
+            font-size: 3rem;
+            color: white;
+            opacity: 0.5;
+        }
+
+        .example-content {
+            padding: 15px;
+        }
+
+        .example-content p {
+            margin: 0;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .example-content small {
+            color: #666;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .stats-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .card-body-custom {
+                padding: 20px;
+            }
+        }
+
+        /* Toast Notification */
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: white;
+            border-radius: 10px;
+            padding: 15px 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 10000;
+            animation: slideInRight 0.3s ease;
+        }
+
+        .toast-notification.show {
+            display: flex;
+        }
+
+        .toast-success {
+            border-left: 5px solid #28a745;
+        }
+
+        .toast-error {
+            border-left: 5px solid #dc3545;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <p>AI is creating your masterpiece...</p>
+        <small class="text-muted">This may take a few seconds</small>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast-notification" id="toastNotification">
+    <i class="fas" id="toastIcon"></i>
+    <span id="toastMessage"></span>
+</div>
+
+<!-- Floating Background Shapes -->
+<div class="floating-shape shape-1"></div>
+<div class="floating-shape shape-2"></div>
+
+<div class="container-custom">
+    <!-- Hero Section -->
+    <div class="hero-section text-center">
+        <h1 class="hero-title">
+            <i class="fas fa-palette me-3"></i>AI Image Studio
+        </h1>
+        <p class="hero-subtitle">
+            Transform your imagination into stunning visuals with the power of artificial intelligence.
+            Simply describe what you want to see, and watch it come to life!
+        </p>
+
+        <!-- Stats Cards -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <span class="stat-number">5K+</span>
+                <span class="stat-label">Images Generated</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">1M+</span>
+                <span class="stat-label">Happy Users</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">10s</span>
+                <span class="stat-label">Generation Time</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="main-card">
+        <div class="card-header-custom">
+            <h3>
+                <i class="fas fa-magic"></i>
+                Create Your Masterpiece
+            </h3>
+            <p class="mb-0 mt-3 opacity-75">
+                Describe what you want to see in detail for the best results
+            </p>
+        </div>
+
+        <div class="card-body-custom">
+            <!-- Generation Form -->
+            <form th:action="@{/imageGenerator}" method="post" id="imageForm" th:if="${isImageEnabled}">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        <i class="fas fa-pen-fancy"></i>
+                        Your Imagination
+                    </label>
+                    <div class="input-group-custom">
+                        <input type="text"
+                               class="form-control-custom"
+                               id="prompt"
+                               name="prompt"
+                               th:value="${prompt}"
+                               placeholder="e.g., A serene lake surrounded by mountains at sunset with cherry blossoms"
+                               required
+                               autocomplete="off">
+                    </div>
+
+                    <!-- Suggestion Chips -->
+                    <div class="suggestions-container">
+                            <span class="suggestion-chip" onclick="setPrompt('A cyberpunk city at night with neon lights and flying cars')">
+                                <i class="fas fa-robot"></i>Cyberpunk City
+                            </span>
+                        <span class="suggestion-chip" onclick="setPrompt('A peaceful zen garden with cherry blossoms and a koi pond')">
+                                <i class="fas fa-leaf"></i>Zen Garden
+                            </span>
+                        <span class="suggestion-chip" onclick="setPrompt('An astronaut riding a horse on Mars with Earth in the background')">
+                                <i class="fas fa-rocket"></i>Astronaut
+                            </span>
+                        <span class="suggestion-chip" onclick="setPrompt('A magical forest with glowing mushrooms and fairy lights')">
+                                <i class="fas fa-tree"></i>Magic Forest
+                            </span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-generate" id="generateBtn">
+                    <i class="fas fa-wand-magic"></i>
+                    Generate Image
+                </button>
+            </form>
+
+            <!-- Disabled State Message -->
+            <div th:if="${!isImageEnabled}" class="alert alert-warning mt-3 mb-0" style="border-radius: 12px; border-left: 5px solid #ffc107;">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-info-circle me-3 fs-4"></i>
+                    <div>
+                        <strong>Feature Unavailable</strong>
+                        <p class="mb-0 small">Image generation is currently disabled or not supported by the active AI provider (GitHub Models). To enable this, please configure a provider that supports DALL·E or similar models.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Message -->
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mt-3 mb-0" role="alert" style="border-radius: 12px; border-left: 5px solid #dc3545;">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-exclamation-triangle me-3 fs-4"></i>
+                    <div>
+                        <strong>Generation Failed</strong>
+                        <p class="mb-0 small" th:text="${error}"></p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Result Section -->
+            <div th:if="${imageUrl}" class="result-section">
+                <div class="result-header">
+                    <h2>
+                        <i class="fas fa-image me-2" style="color: #667eea;"></i>
+                        Your Creation
+                    </h2>
+                    <span class="result-badge">
+                            <i class="fas fa-check-circle me-1"></i>Ready
+                        </span>
+                </div>
+
+                <!-- Image Display -->
+                <div class="image-container">
+                    <img th:src="${imageUrl}" alt="Generated Image" id="generatedImage">
+                    <div class="image-overlay">
+                        <p th:text="${prompt}"></p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <a th:href="${imageUrl}"
+                       class="btn-action btn-download"
+                       download="ai-generated-image.png"
+                       id="downloadBtn">
+                        <i class="fas fa-download me-2"></i>Download
+                    </a>
+                    <button class="btn-action btn-copy" onclick="copyImageUrl()">
+                        <i class="fas fa-link me-2"></i>Copy URL
+                    </button>
+                    <button class="btn-action btn-share" onclick="shareImage()">
+                        <i class="fas fa-share-alt me-2"></i>Share
+                    </button>
+                </div>
+            </div>
+
+            <!-- Empty State (shown when no image yet) -->
+            <div th:if="${imageUrl == null}" class="empty-state">
+                <i class="fas fa-paint-brush"></i>
+                <h3>Ready to Create?</h3>
+                <p class="text-muted">
+                    Type your idea above and click "Generate Image" to see the magic happen!
+                </p>
+
+                <!-- Example Prompts Grid -->
+                <div class="examples-grid">
+                    <div class="example-card" onclick="setPrompt('A majestic dragon flying over a medieval castle at sunset')">
+                        <div class="example-image">
+                            <i class="fas fa-dragon"></i>
+                        </div>
+                        <div class="example-content">
+                            <p>Fantasy Dragon</p>
+                            <small>Epic & Majestic</small>
+                        </div>
+                    </div>
+                    <div class="example-card" onclick="setPrompt('A beautiful landscape with mountains, lake, and northern lights')">
+                        <div class="example-image">
+                            <i class="fas fa-mountain"></i>
+                        </div>
+                        <div class="example-content">
+                            <p>Northern Lights</p>
+                            <small>Nature Scene</small>
+                        </div>
+                    </div>
+                    <div class="example-card" onclick="setPrompt('A cute robot reading a book in a cozy library')">
+                        <div class="example-image">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="example-content">
+                            <p>Robot Reader</p>
+                            <small>Whimsical</small>
+                        </div>
+                    </div>
+                    <div class="example-card" onclick="setPrompt('An abstract painting with vibrant colors and geometric shapes')">
+                        <div class="example-image">
+                            <i class="fas fa-shapes"></i>
+                        </div>
+                        <div class="example-content">
+                            <p>Abstract Art</p>
+                            <small>Modern Style</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Info -->
+    <div class="text-center mt-4 text-muted">
+        <small>
+            <i class="fas fa-microchip me-1"></i>Powered by Deepak Barik AI ·
+            <i class="fas fa-bolt ms-2 me-1"></i>Generated in seconds
+        </small>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Custom JavaScript -->
+<script th:inline="javascript">
+    // Set prompt from suggestion chips
+    function setPrompt(text) {
+        const promptInput = document.getElementById('prompt');
+        if (promptInput) {
+            promptInput.value = text;
+            promptInput.focus();
+
+            // Optional: auto-submit after 0.5 seconds
+            setTimeout(() => {
+                const form = document.getElementById('imageForm');
+                if (form) form.submit();
+            }, 500);
+        }
+    }
+
+    // Show loading overlay on form submit
+    const imageForm = document.getElementById('imageForm');
+    if (imageForm) {
+        imageForm.addEventListener('submit', function(e) {
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            // Disable button to prevent double submission
+            const btn = document.getElementById('generateBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+            }
+        });
+    }
+
+    // Hide loading if page loads with result (prevents stuck loading)
+    window.addEventListener('load', function() {
+        /*[+
+        const hasImage = [[${imageUrl != null}]];
+        if (hasImage) {
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) overlay.classList.remove('active');
+            
+            const btn = document.getElementById('generateBtn');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-wand-magic"></i> Generate Image';
+            }
+        }
+        +]*/
+    });
+
+    // Copy image URL to clipboard
+    function copyImageUrl() {
+        const imageUrl = document.getElementById('generatedImage').src;
+        navigator.clipboard.writeText(imageUrl).then(function() {
+            showToast('Image URL copied to clipboard!', 'success');
+        }, function() {
+            showToast('Failed to copy URL', 'error');
+        });
+    }
+
+    // Share image (Web Share API if available)
+    function shareImage() {
+        const imageUrl = document.getElementById('generatedImage').src;
+        const prompt = document.getElementById('prompt').value;
+
+        if (navigator.share) {
+            navigator.share({
+                title: 'AI Generated Image',
+                text: `Check out this AI-generated image: ${prompt}`,
+                url: imageUrl
+            }).catch(() => {
+                // User cancelled share
+            });
+        } else {
+            // Fallback: copy link and show message
+            copyImageUrl();
+            showToast('Link copied - you can share it now!', 'success');
+        }
+    }
+
+    // Show toast notification
+    function showToast(message, type) {
+        const toast = document.getElementById('toastNotification');
+        const icon = document.getElementById('toastIcon');
+        const msg = document.getElementById('toastMessage');
+
+        toast.className = 'toast-notification show';
+        if (type === 'success') {
+            toast.classList.add('toast-success');
+            icon.className = 'fas fa-check-circle';
+        } else {
+            toast.classList.add('toast-error');
+            icon.className = 'fas fa-exclamation-circle';
+        }
+
+        msg.textContent = message;
+
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    // Keyboard shortcut: Ctrl+Enter to submit
+    const promptInput = document.getElementById('prompt');
+    if (promptInput) {
+        promptInput.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                const form = document.getElementById('imageForm');
+                if (form) form.submit();
+            }
+        });
+    }
+
+    // Add animation to image on load
+    const genImage = document.getElementById('generatedImage');
+    if (genImage) {
+        genImage.addEventListener('load', function() {
+            this.style.animation = 'fadeIn 1s ease';
+        });
+    }
+
+    // Random prompt generator (fun feature)
+    function randomPrompt() {
+        const prompts = [
+            "A futuristic city with holographic advertisements and flying cars at night",
+            "A peaceful waterfall in a mystical forest with rainbow mist",
+            "An ancient library with floating books and magical creatures",
+            "A steampunk airship flying over Victorian London",
+            "An underwater city with merpeople and bioluminescent plants",
+            "A dessert with giant crystals and alien architecture under two moons",
+            "A cozy hobbit house in a lush green valley with smoke rising from chimney",
+            "A cyberpunk samurai in neon-lit Tokyo streets"
+        ];
+
+        const randomIndex = Math.floor(Math.random() * prompts.length);
+        document.getElementById('prompt').value = prompts[randomIndex];
+    }
+
+    // Add random button next to prompt (optional enhancement)
+    const randomBtn = document.createElement('button');
+    randomBtn.type = 'button';
+    randomBtn.className = 'btn btn-sm btn-outline-light position-absolute end-0 top-50 translate-middle-y me-3';
+    randomBtn.innerHTML = '<i class="fas fa-dice"></i>';
+    randomBtn.style.background = 'rgba(255,255,255,0.2)';
+    randomBtn.style.border = 'none';
+    randomBtn.style.color = 'white';
+    randomBtn.onclick = randomPrompt;
+
+    // Add random button to input group (if you want)
+    // document.querySelector('.input-group-custom').appendChild(randomBtn);
+</script>
+</body>
+</html>

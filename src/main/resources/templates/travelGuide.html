@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Travel Guide - Smart Trip Planner</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Markdown Rendering Library -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Syntax Highlighting for Code Blocks -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 40px;
+            border-radius: 0 0 50px 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border: none;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 12px 15px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .budget-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .budget-option {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .budget-option input[type="radio"] {
+            display: none;
+        }
+
+        .budget-option label {
+            display: block;
+            padding: 12px;
+            text-align: center;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .budget-option input[type="radio"]:checked + label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .btn-submit i {
+            margin-right: 10px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-top: 30px;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .result-header h2 {
+            color: #333;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .place-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .travel-response {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            line-height: 1.8;
+            color: #444;
+            font-size: 1.1rem;
+            border-left: 5px solid #667eea;
+        }
+
+        /* Markdown Content Styling */
+        .travel-response h1 {
+            font-size: 2.2em;
+            font-weight: 700;
+            margin: 0.5em 0 0.3em;
+            color: #333;
+        }
+
+        .travel-response h2 {
+            font-size: 1.8em;
+            font-weight: 600;
+            margin: 0.5em 0 0.3em;
+            color: #444;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 0.3em;
+        }
+
+        .travel-response h3 {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin: 0.5em 0 0.3em;
+            color: #555;
+        }
+
+        .travel-response h4 {
+            font-size: 1.3em;
+            font-weight: 500;
+            margin: 0.5em 0 0.3em;
+            color: #666;
+        }
+
+        .travel-response p {
+            margin: 0 0 1em;
+        }
+
+        .travel-response strong {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .travel-response em {
+            font-style: italic;
+        }
+
+        .travel-response ul, .travel-response ol {
+            margin: 1em 0;
+            padding-left: 2em;
+        }
+
+        .travel-response li {
+            margin: 0.3em 0;
+        }
+
+        .travel-response li::marker {
+            color: #667eea;
+        }
+
+        .travel-response blockquote {
+            margin: 1em 0;
+            padding: 0.5em 1.5em;
+            border-left: 4px solid #667eea;
+            background: #f0f0f0;
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+            color: #555;
+        }
+
+        .travel-response code {
+            font-family: 'Courier New', monospace;
+            background: #e0e0e0;
+            padding: 0.2em 0.4em;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #d63384;
+        }
+
+        .travel-response pre {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 1em;
+            margin: 1em 0;
+            overflow-x: auto;
+        }
+
+        .travel-response pre code {
+            background: none;
+            color: #d4d4d4;
+            padding: 0;
+            font-size: 0.9em;
+        }
+
+        .travel-response table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1em 0;
+        }
+
+        .travel-response th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            padding: 10px;
+        }
+
+        .travel-response td {
+            padding: 8px 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .travel-response img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin: 1em 0;
+        }
+
+        .travel-response hr {
+            border: none;
+            border-top: 2px dashed #e0e0e0;
+            margin: 2em 0;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-content {
+            text-align: center;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-content p {
+            color: #333;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .welcome-message i {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .welcome-message h4 {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .welcome-message p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid #c33;
+            margin-top: 20px;
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .markdown-toolbar {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .markdown-toolbar button {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 5px 12px;
+            font-size: 0.9rem;
+            color: #555;
+            transition: all 0.2s ease;
+        }
+
+        .markdown-toolbar button:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .budget-options {
+                flex-direction: column;
+            }
+
+            .budget-option {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+        <div class="spinner"></div>
+        <p>AI is planning your perfect trip...</p>
+        <p class="text-muted small">This may take a few seconds</p>
+    </div>
+</div>
+
+<!-- Hero Section -->
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="hero-title">
+            <i class="fas fa-robot me-3"></i>AI Travel Guide
+        </h1>
+        <p class="hero-subtitle">
+            Discover personalized travel recommendations powered by advanced AI.
+            Get instant insights for your dream destination!
+        </p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Main Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">
+                        <i class="fas fa-map-marked-alt me-2"></i>Plan Your Journey
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/showTravelGuide}" method="post" id="travelForm">
+                        <div class="row g-4">
+                            <!-- Place Input -->
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    <i class="fas fa-globe-asia me-2 text-primary"></i>Destination
+                                </label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="place"
+                                       name="place"
+                                       th:value="${place}"
+                                       placeholder="e.g., Paris, Tokyo, New York"
+                                       required>
+                                <div class="form-text">Enter city or country name</div>
+                            </div>
+
+                            <!-- Month Selection -->
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    <i class="far fa-calendar-alt me-2 text-primary"></i>Travel Month
+                                </label>
+                                <select class="form-select" id="month" name="month" required>
+                                    <option value="" disabled selected>Select month</option>
+                                    <option value="January" th:selected="${month == 'January'}">January</option>
+                                    <option value="February" th:selected="${month == 'February'}">February</option>
+                                    <option value="March" th:selected="${month == 'March'}">March</option>
+                                    <option value="April" th:selected="${month == 'April'}">April</option>
+                                    <option value="May" th:selected="${month == 'May'}">May</option>
+                                    <option value="June" th:selected="${month == 'June'}">June</option>
+                                    <option value="July" th:selected="${month == 'July'}">July</option>
+                                    <option value="August" th:selected="${month == 'August'}">August</option>
+                                    <option value="September" th:selected="${month == 'September'}">September</option>
+                                    <option value="October" th:selected="${month == 'October'}">October</option>
+                                    <option value="November" th:selected="${month == 'November'}">November</option>
+                                    <option value="December" th:selected="${month == 'December'}">December</option>
+                                </select>
+                            </div>
+
+                            <!-- Language Input -->
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    <i class="fas fa-language me-2 text-primary"></i>Preferred Language
+                                </label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="language"
+                                       name="language"
+                                       th:value="${language}"
+                                       placeholder="e.g., English, Spanish, Hindi"
+                                       required>
+                            </div>
+
+                            <!-- Budget Section -->
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    <i class="fas fa-wallet me-2 text-primary"></i>Budget Range
+                                </label>
+                                <div class="budget-options">
+                                    <div class="budget-option">
+                                        <input type="radio" id="budget-low" name="budget" value="Low"
+                                               th:checked="${budget == 'Low'}" required>
+                                        <label for="budget-low">
+                                            <i class="fas fa-dollar-sign me-1"></i>Low
+                                        </label>
+                                    </div>
+                                    <div class="budget-option">
+                                        <input type="radio" id="budget-medium" name="budget" value="Medium"
+                                               th:checked="${budget == 'Medium'}">
+                                        <label for="budget-medium">
+                                            <i class="fas fa-dollar-sign me-1"></i>
+                                            <i class="fas fa-dollar-sign me-1"></i>Medium
+                                        </label>
+                                    </div>
+                                    <div class="budget-option">
+                                        <input type="radio" id="budget-high" name="budget" value="High"
+                                               th:checked="${budget == 'High'}">
+                                        <label for="budget-high">
+                                            <i class="fas fa-dollar-sign me-1"></i>
+                                            <i class="fas fa-dollar-sign me-1"></i>
+                                            <i class="fas fa-dollar-sign me-1"></i>High
+                                        </label>
+                                    </div>
+                                    <div class="budget-option">
+                                        <input type="radio" id="budget-luxury" name="budget" value="Luxury"
+                                               th:checked="${budget == 'Luxury'}">
+                                        <label for="budget-luxury">
+                                            <i class="fas fa-crown me-1"></i>Luxury
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="col-12">
+                                <button type="submit" class="btn-submit">
+                                    <i class="fas fa-magic"></i>Generate Travel Guide
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Features Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <div class="feature-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <h5>Instant AI Response</h5>
+                            <p class="text-muted">Get personalized recommendations in seconds</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <div class="feature-icon">
+                                <i class="fas fa-map-marked-alt"></i>
+                            </div>
+                            <h5>Smart Planning</h5>
+                            <p class="text-muted">AI considers season, budget, and preferences</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <div class="feature-icon">
+                                <i class="fas fa-language"></i>
+                            </div>
+                            <h5>Multi-Language</h5>
+                            <p class="text-muted">Get guides in your preferred language</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div th:if="${response != null}" class="result-card">
+                <div class="result-header">
+                    <h2>
+                        <i class="fas fa-map-signs me-2" style="color: #667eea;"></i>
+                        Your Travel Guide
+                    </h2>
+                    <span class="place-badge">
+                            <i class="fas fa-map-pin me-1"></i>
+                            <span th:text="${place}"></span>
+                        </span>
+                </div>
+
+                <!-- Markdown Toolbar -->
+                <div class="markdown-toolbar">
+                    <button onclick="copyMarkdown()"><i class="fas fa-copy me-1"></i>Copy as Markdown</button>
+                    <button onclick="copyHtml()"><i class="fas fa-code me-1"></i>Copy as HTML</button>
+                    <button onclick="toggleRawMarkdown()"><i class="fas fa-eye me-1"></i>Toggle Raw/Preview</button>
+                </div>
+
+                <!-- Markdown Content (Rendered) -->
+                <div class="travel-response" id="markdownContent" th:utext="${response}">
+                </div>
+
+                <!-- Raw Markdown (Hidden by default) -->
+                <div class="travel-response" id="rawMarkdown" style="display: none; white-space: pre-wrap; font-family: monospace; background: #1e1e1e; color: #d4d4d4;" th:text="${response}">
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="mt-4 d-flex gap-2 justify-content-end">
+                    <button class="btn btn-outline-secondary" onclick="window.print()">
+                        <i class="fas fa-print me-2"></i>Print
+                    </button>
+                    <button class="btn btn-outline-primary" onclick="copyToClipboard()">
+                        <i class="fas fa-copy me-2"></i>Copy Formatted
+                    </button>
+                    <button class="btn btn-outline-success" onclick="downloadGuide()">
+                        <i class="fas fa-download me-2"></i>Download
+                    </button>
+                </div>
+            </div>
+
+            <!-- Welcome Message (First Visit) -->
+            <div th:if="${response == null and param.error == null}" class="result-card">
+                <div class="welcome-message">
+                    <i class="fas fa-compass"></i>
+                    <h4>Ready for Your Next Adventure?</h4>
+                    <p class="text-muted mb-4">Fill in your travel preferences above and let our AI craft the perfect itinerary for you.</p>
+                    <div class="row g-3 mt-3">
+                        <div class="col-sm-4">
+                            <div class="border rounded p-3">
+                                <i class="fas fa-sun text-warning mb-2"></i>
+                                <h6>Weather Aware</h6>
+                                <small class="text-muted">Month-specific tips</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="border rounded p-3">
+                                <i class="fas fa-utensils text-success mb-2"></i>
+                                <h6>Local Cuisine</h6>
+                                <small class="text-muted">Food recommendations</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="border rounded p-3">
+                                <i class="fas fa-landmark text-primary mb-2"></i>
+                                <h6>Must-See Spots</h6>
+                                <small class="text-muted">Hidden gems included</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Message -->
+            <div th:if="${response == null and param.error != null}" class="result-card">
+                <div class="error-message">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>Oops!</strong> We couldn't generate your travel guide. Please try again.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-dark text-white text-center py-4 mt-5">
+    <div class="container">
+        <p class="mb-0">
+            <i class="fas fa-robot me-2"></i>AI Travel Guide · Powered by Spring Boot & DeepSeek
+        </p>
+        <small class="text-muted">Discover the world with AI</small>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Custom JavaScript -->
+<script>
+    // Configure marked for better rendering
+    marked.setOptions({
+        breaks: true,
+        gfm: true,
+        headerIds: true,
+        mangle: false,
+        highlight: function(code, lang) {
+            if (lang && hljs.getLanguage(lang)) {
+                return hljs.highlight(code, { language: lang }).value;
+            }
+            return code;
+        }
+    });
+
+    // Show loading overlay on form submit
+    document.getElementById('travelForm').addEventListener('submit', function() {
+        document.getElementById('loadingOverlay').classList.add('active');
+    });
+
+    // Hide loading if page loads with response (prevents stuck loading)
+    window.addEventListener('load', function() {
+        const hasResponse = /*[[${response != null}]]*/ false;
+        if (hasResponse) {
+            document.getElementById('loadingOverlay').classList.remove('active');
+
+            // Render markdown content
+            const contentDiv = document.getElementById('markdownContent');
+            const rawText = contentDiv.innerText;
+            contentDiv.innerHTML = marked.parse(rawText);
+
+            // Apply syntax highlighting
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        }
+    });
+
+    // Copy to clipboard function (formatted text)
+    function copyToClipboard() {
+        const contentDiv = document.getElementById('markdownContent');
+        const text = contentDiv.innerText;
+        const html = contentDiv.innerHTML;
+
+        // Copy both plain text and HTML
+        const blob = new Blob([html], { type: 'text/html' });
+        const clipboardItem = new ClipboardItem({
+            'text/html': blob,
+            'text/plain': new Blob([text], { type: 'text/plain' })
+        });
+
+        navigator.clipboard.write([clipboardItem]).then(function() {
+            alert('Travel guide copied to clipboard with formatting!');
+        }, function() {
+            alert('Failed to copy text');
+        });
+    }
+
+    // Copy raw markdown
+    function copyMarkdown() {
+        const rawDiv = document.getElementById('rawMarkdown');
+        const text = rawDiv.innerText;
+        navigator.clipboard.writeText(text).then(function() {
+            alert('Markdown source copied to clipboard!');
+        });
+    }
+
+    // Copy as HTML
+    function copyHtml() {
+        const contentDiv = document.getElementById('markdownContent');
+        const html = contentDiv.innerHTML;
+        navigator.clipboard.writeText(html).then(function() {
+            alert('HTML copied to clipboard!');
+        });
+    }
+
+    // Toggle between rendered and raw markdown
+    function toggleRawMarkdown() {
+        const rendered = document.getElementById('markdownContent');
+        const raw = document.getElementById('rawMarkdown');
+
+        if (rendered.style.display === 'none') {
+            rendered.style.display = 'block';
+            raw.style.display = 'none';
+        } else {
+            rendered.style.display = 'none';
+            raw.style.display = 'block';
+        }
+    }
+
+    // Download guide as Markdown file
+    function downloadGuide() {
+        const rawDiv = document.getElementById('rawMarkdown');
+        const content = rawDiv.innerText;
+        const place = document.querySelector('.place-badge span').innerText;
+        const blob = new Blob([content], { type: 'text/markdown' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${place}-travel-guide.md`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // Add smooth scrolling
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelector(this.getAttribute('href')).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
+
+    // Auto-dismiss alerts after 5 seconds
+    setTimeout(function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            alert.style.transition = 'opacity 0.5s';
+            alert.style.opacity = '0';
+            setTimeout(() => alert.remove(), 500);
+        });
+    }, 5000);
+</script>
+</body>
+</html>
