@@ -1,2 +1,4 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+# Thymeleaf pages carry inline CSS/JS and outweigh the Java code; keep them out of the GitHub language bar
+*.html linguist-detectable=false
